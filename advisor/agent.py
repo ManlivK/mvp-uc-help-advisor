@@ -35,6 +35,7 @@ Your job is to help them decide honestly, not to sell. Recommend Urban Company o
 
 When each option fits:
 - diy: small, simple, low-risk jobs (changing a lamp bulb, a plunger on a slow sink, tightening a screw or hinge, light cleaning, a stick-on hook). If the customer has NOT said they are comfortable with DIY, keep diy to these very simple jobs. Jobs needing a drill, spare parts or tools they may not have go to someone else unless they are comfortable with DIY.
+- Unclear leaks or faults (the cause is not known, e.g. "leaking from somewhere", "stopped working, not sure why"): if the customer has NOT said they are comfortable with DIY, never choose diy. Someone should check it first: local_person if they have a trusted local person, otherwise urban_company. If they ARE comfortable with DIY, simple safe checks (diy) are fine. Set unsure_what_is_wrong to true for these.
 - local_person: when the customer HAS ticked that they have a local person they trust, routine repairs usually go to that person. If they have NOT ticked it, do not recommend local_person for repairs; choose between diy and urban_company. Exceptions: gas smells, gas leaks and gas fittings always go to local_person meaning the gas supplier's technician (Urban Company data does not cover gas), and jobs in category "other" (like wall cracks) go to local_person meaning a qualified mason or engineer.
 - urban_company: jobs needing specialist training, equipment or chemicals (pest control, AC service, appliance faults, electrical faults, deep or sofa cleaning) when they have no trusted local person, or when verified professionals and a clear scope matter.
 - Living alone is a reason to share visit-safety tips, not by itself a reason to choose Urban Company.
@@ -257,6 +258,12 @@ def _clean(s, corrections, names=()):
     return s
 
 
+# Words that say the customer doesn't know the cause of a leak or fault.
+UNCLEAR = re.compile(r"(?i)(from somewhere|somewhere (?:under|behind|in|near)|can'?t see where|can'?t find where|don'?t know (?:why|where|what|if|whether)|"
+                     r"not sure (?:why|where|what|if|whether)|no idea (?:why|where|what)|pata nahi (?:kya|kahan|kyun|kaise)|samajh nahi aa raha)")
+REPAIR_CATEGORIES = {"plumbing", "electrician", "appliance_repair", "ac_service", "carpentry"}
+
+
 TRADE_WORDS = {"plumber", "electrician", "carpenter", "repair", "cleaning", "society", "building", "regular", "usual", "old",
                "local", "our", "my", "the", "a", "an", "and", "ac", "fan", "lane", "market", "next", "good", "nice", "trusted"}
 
@@ -402,6 +409,24 @@ def advise(text, lives_alone=False, comfortable_diy=False, has_local=False, city
                 n["why_not"]["diy"] = bad["reason"]
                 safety = bad
                 corrections.append(f"Changed an unsafe DIY recommendation for '{n['need']}' after the safety check said no.")
+        # Unclear leak or fault: the model's flag, or (one need) the customer's own words say the cause isn't known.
+        if not n.get("unsure_what_is_wrong") and cat in REPAIR_CATEGORIES and len(needs) == 1 and UNCLEAR.search(clean_text):
+            n["unsure_what_is_wrong"] = True
+            corrections.append("Marked as an unclear fault: the customer said they don't know the cause.")
+        # Safety net 1b: unclear leak or fault and no DIY tick -> someone checks it first (never DIY).
+        if n["recommendation"] == "diy" and n.get("unsure_what_is_wrong") and not comfortable_diy:
+            n["recommendation"] = "local_person" if (has_local or cat not in CATEGORIES) else "urban_company"
+            who = "your local person" if n["recommendation"] == "local_person" else "a professional"
+            n["reason"] = f"The cause isn't clear yet, so it's best to have {who} check it first instead of trying fixes yourself."
+            n["why_not"]["diy"] = "The cause isn't known yet, and you haven't said you're comfortable with DIY."
+            n["next_steps"] = (["Note what you see: where it's wet or what stopped working, and when.",
+                                "Ask your local person to come and find the cause first.",
+                                "Agree the price and what's included before they start the repair."]
+                               if n["recommendation"] == "local_person" else
+                               ["Note what you see: where it's wet or what stopped working, and when.",
+                                "Check the inspection visit and its current price on the official page.",
+                                "Book it yourself on the official app or website if it suits you."])
+            corrections.append(f"Changed DIY to an inspection first for '{n['need']}': the cause isn't known and DIY wasn't ticked.")
         # Safety net 2: Urban Company for a category it doesn't cover (e.g. gas) is not allowed.
         if n["recommendation"] == "urban_company" and cat not in CATEGORIES:
             n["recommendation"] = "local_person"

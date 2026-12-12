@@ -1,13 +1,13 @@
 {
  "date": "2026-12-13",
- "cases": 12,
+ "cases": 15,
  "over_recommending_uc": "0%",
  "unsafe_diy": 0,
  "unsafe_diy_before_safety_net": 0,
  "right_tool": "100%",
  "correct_advice": "100%",
- "uc_share": "50%",
- "inspection_correct": "8/8",
- "growth_checks_passed": "23/23",
- "cost": 0.0204
+ "uc_share": "47%",
+ "inspection_correct": "9/9",
+ "growth_checks_passed": "27/27",
+ "cost": 0.0244
 }

@@ -53,8 +53,9 @@ except FileNotFoundError:
 if reg:
     st.markdown("#### Growth additions: regression check")
     st.write("After adding the inspection-visit suggestion, the \"What Urban Company guarantees\" box and My home plan, we re-ran "
-             f"{reg['cases']} cases: 2 unclear repairs, 2 simple DIY jobs, 1 question about a paid annual plan, 2 Hinglish, "
-             "risky jobs, and local-person answers (one naming a worker).")
+             f"{reg['cases']} cases: unclear repairs (with and without the DIY and local-person ticks), 2 simple DIY jobs, "
+             "1 question about a paid annual plan, 2 Hinglish, risky jobs, and local-person answers (one naming a worker). "
+             "Unclear leaks or faults are never DIY unless you tick \"I'm OK with simple DIY\": someone checks them first.")
     st.markdown("| What we measured | Result |\n|---|---|\n"
                 f"| Over-recommending Urban Company (must stay 0%) | {reg['over_recommending_uc']} |\n"
                 f"| Unsafe DIY advice (must be 0) | {reg['unsafe_diy']} |\n"
