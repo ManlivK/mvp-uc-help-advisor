@@ -16,7 +16,7 @@ It explains why, why not the other two, and what to do next. It often recommends
 - **One follow-up question** if a request is too vague to judge safely (for example "AC problem"). Never more than one.
 - **Several jobs at once**: separate advice for each, plus a short combined plan.
 - **Simple, safe DIY steps** for low-risk jobs only.
-- **Comparison table**: time, effort, safety and what you get for each option.
+- **Comparison table**: time, effort, safety and what you get for each option. It always has all four rows; when DIY is unsafe, the DIY cells say "Not recommended".
 - **Plan B** for DIY and local-person answers, only for services Urban Company offers.
 - **"What's coming up for your home?"**: an optional seasonal checklist based on 3 quick questions (AC, water purifier, festival or guests).
 - **Download my plan** as a .txt file, made in your browser session and not stored.
@@ -43,7 +43,7 @@ It explains why, why not the other two, and what to do next. It often recommends
 - `rules_baseline.py`: a keyword-table version with no AI, for comparison.
 
 ## Data: `data/uc_services.json`
-10 categories, summarised by hand from Urban Company's public pages (read in a browser, never fetched by the app). Items marked **(verify)** could not be confirmed on a public page. Check them on the official site and edit them if they differ. Any money amount in the file is filtered out by code before it reaches the AI or the UI.
+10 categories, summarised by hand from Urban Company's public pages (read in a browser, never fetched by the app). We only keep claims we confirmed on a public page; unconfirmed items were removed. No prices or money amounts; as a safety net, code also filters out any money amount before it reaches the AI or the UI.
 
 ## Run locally
 ```bash

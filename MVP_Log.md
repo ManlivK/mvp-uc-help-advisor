@@ -27,7 +27,7 @@ Help one-category Urban Company customers decide honestly who should do each hom
 - **Code safety nets.** Unsafe DIY is overridden. Urban Company is never recommended for a category it doesn't cover. Price and promotion wording is removed. Money amounts in the data file are filtered out before they reach the AI or the UI.
 - **Limits.** Claude Haiku 5.5, low effort, max_tokens 900. If thinking fills the cap, the step is retried without thinking. If it still overflows, the step is retried once with a "be brief" mid-conversation system message. There is a 45-second API timeout, a $0.45 total app budget, and 10 questions per browser session.
 - **Privacy.** Phone numbers, emails, addresses and pincodes are removed before the AI call. Only anonymous counts are kept in a small file (answers, recommendation type, follow-ups, Plan B shown, checklist used, Helpful, Felt pushy), with no text and no IDs. On Streamlit Cloud this file resets when the app restarts. The "Download my plan" file is built in the session and never stored.
-- **Data.** There are 10 categories (sofa/carpet cleaning and appliance repair are new). The current `data/uc_services.json` was rewritten by hand on 2026-12-13 from Urban Company's public pages, read in a browser, with exact category URLs. The app never fetches any website. Items that couldn't be confirmed are marked "(verify)".
+- **Data.** There are 10 categories (sofa/carpet cleaning and appliance repair are new). The current `data/uc_services.json` was rewritten by hand on 2026-12-13 from Urban Company's public pages, read in a browser, with exact category URLs. The app never fetches any website. Items that couldn't be confirmed were first marked "(verify)", then removed (see Final fixes).
 
 ### UI (v2)
 - **Layout.** A top bar with a generic house-and-wrench icon (no Urban Company logo or brand colours), the one-line promise, and an "Independent prototype" tag. Below it, a "How it works" row and a bordered input card with example buttons, toggles and a wide primary button.
@@ -113,7 +113,6 @@ Run in Edge with Playwright against the live link, after confirming the new vers
 Layout was also checked at 1280px and 390px wide: no element is wider than the screen. On mobile the comparison table becomes stacked cards.
 
 ## Known issues
-- For a single need where DIY is unsafe, the model sometimes leaves Time and Effort blank, so the table shows only the Safety and "What you get" rows. It probably carries over the multi-need "leave them empty" instruction. Not fixed: all 3 gate rounds are used, and a prompt change should be re-tested first.
 - Streamlit Cloud adds its own "Fork" / GitHub icons and corner badges outside the app's frame. The app's CSS can't hide them.
 - Spend and counts are kept in files that reset when the Streamlit Cloud app restarts.
 
@@ -125,14 +124,13 @@ Layout was also checked at 1280px and 390px wide: no element is wider than the s
 - Live-app use on Streamlit Cloud has its own counter, which isn't visible from here. Check the Anthropic console for the uc-demo workspace; its $1 monthly limit is the hard backstop.
 - An answer costs about $0.0014. The $0.45 app budget covers roughly 300 questions.
 
+## Final fixes (2026-12-13, after the upgrade)
+No prompt changes, so no re-test was needed. I checked that both prompts are byte-for-byte unchanged.
+1. **Data: confirmed claims only.** Deleted the 7 items marked "(verify)": sofa "Repairs to fabric or furniture", plumbing "Big pipeline or civil work inside walls", electrician "Full house rewiring", AC "Spare parts may cost extra", appliance repair "Spare parts may cost extra", pest control "Repairs to damaged wood or walls", salon "Medical or skin treatments". Appliance repair now lists no exclusions, and the page hides the empty "Usually not included" line. Carpentry's safety line now reads "Damage protection and a 30-day post-service guarantee (stated on the carpentry page)", with no amount. The money filter stays as a safety net.
+2. **Comparison table always shows four rows** (Time, Effort, Safety, What you get). This fixes the known issue where Time and Effort vanished when DIY was unsafe. This is a display-only code change in `comparison_rows`. When DIY is unsafe, the DIY cells say "Not recommended", and the Safety cell adds the reason, e.g. "Not recommended: not safe (electrical wiring)". Any other empty Time or Effort cell (multi-job answers skip them to stay short) shows neutral text that is always true ("When they're free", "Low: they do the work"), not a dash.
+3. **AC link not changed yet.** The request said "Replace the AC official_url with: [PASTE AC LINK]", but no link was pasted. The AC link still goes to the Daikin-specific page until the general AC page URL is provided.
+
+<!--FINAL_LIVE-->
+
 ## Must verify by hand
-- In `data/uc_services.json`, these items are marked **(verify)**:
-  - Sofa, carpet & mattress cleaning (common exclusions): Repairs to fabric or furniture (verify)
-  - Plumbing (common exclusions): Big pipeline or civil work inside walls (verify)
-  - Electrician (common exclusions): Full house rewiring (verify)
-  - AC service & repair (common exclusions): Spare parts may cost extra (verify)
-  - Appliance repair (common exclusions): Spare parts may cost extra (verify)
-  - Pest control (common exclusions): Repairs to damaged wood or walls (verify)
-  - Salon at home (common exclusions): Medical or skin treatments (verify)
-- The AC link goes to a **Daikin-specific page** (`daikin-ac-service-near-me`). A general AC service page would suit customers with other brands.
-- Carpentry's "Damage protection up to Rs 10,000…" line is hidden by the money filter. Remove it from the file, or reword it without the amount if you want it shown.
+- The AC `official_url` still points to `daikin-ac-service-near-me`. Replace it with the general AC service page.

@@ -58,17 +58,12 @@ st.markdown(
 
 st.markdown("#### Where the Urban Company facts come from")
 st.write("Short summaries written by hand from Urban Company's public pages, read in a browser. The app itself never "
-         "fetches any website. Prices are left out on purpose. Items still marked “verify” could not be confirmed on a public page.")
+         "fetches any website. Prices are left out on purpose. We only keep claims we confirmed on a public page.")
 data = json.loads((ROOT / "data" / "uc_services.json").read_text(encoding="utf-8"))["services"]
 
 
-def _n_verify(s):
-    return sum("(verify)" in x for k in ("usually_included", "common_exclusions", "public_safety_points") for x in s[k])
-
-
-st.markdown("| Service | Checked on | Items still to verify | Official page |\n|---|---|---|---|\n" + "\n".join(
-    f"| {s['label']} | {s['checked_on']} | {_n_verify(s) or 'none'} | [Open {s['label']} page]({s['official_url']}) |"
-    for s in data))
+st.markdown("| Service | Checked on | Official page |\n|---|---|---|\n" + "\n".join(
+    f"| {s['label']} | {s['checked_on']} | [Open {s['label']} page]({s['official_url']}) |" for s in data))
 
 st.markdown("#### Anonymous counts")
 st.caption("We only count clicks and answer types. No text, no IDs. Counts reset when the app restarts.")

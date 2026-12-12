@@ -250,17 +250,30 @@ def plan_b(recommendation, category):
     }
 
 
+# Neutral, always-true text for Time / Effort cells the model left empty (it does so for multi-need answers).
+DEFAULT_CELLS = {
+    "Time": {"diy": "Depends on the job", "local_person": "When they're free", "urban_company": "Depends on available slots"},
+    "Effort": {"diy": "You do the work", "local_person": "Low: they do the work", "urban_company": "Low: they do the work"},
+}
+NOT_RECOMMENDED = "Not recommended"
+
+
 def comparison_rows(need, safety):
-    """Time / Effort from the model; Safety and What you get from rules and our JSON."""
+    """Always four rows. Time / Effort from the model (or neutral defaults); Safety and What you get from rules and our JSON."""
     comp = need.get("comparison") or {}
     cat = need.get("category")
     uc = lookup_uc_service(cat) if cat in CATEGORIES else {"found": False}
     diy_safe = safety is None or safety.get("safe_for_diy", True)
+
+    def cell(row, k):
+        v = (comp.get(k, {}).get(row.lower()) or "").strip()
+        return v if v and v.lower() not in ("not advised", "—", "-") else DEFAULT_CELLS[row][k]
+
     rows = {
-        "Time": {k: (comp.get(k, {}).get("time") or "—") for k in OPTION_NAMES},
-        "Effort": {k: (comp.get(k, {}).get("effort") or "—") for k in OPTION_NAMES},
+        "Time": {k: cell("Time", k) for k in OPTION_NAMES},
+        "Effort": {k: cell("Effort", k) for k in OPTION_NAMES},
         "Safety": {
-            "diy": "Low risk if you're careful" if diy_safe else "Not safe: " + ", ".join(r.replace("_", " ") for r in safety["risks_found"]),
+            "diy": "Low risk if you're careful",
             "local_person": "Depends on the person; ask the checklist questions",
             "urban_company": "Urban Company says professionals are background-verified" if uc.get("found") else "Not covered in our data",
         },
@@ -271,11 +284,9 @@ def comparison_rows(need, safety):
         },
     }
     if not diy_safe:
-        rows["Time"]["diy"] = rows["Effort"]["diy"] = "Not advised"
-    # Drop Time/Effort rows the model left empty (it does so for multi-need answers to stay short).
-    for r in ("Time", "Effort"):
-        if all(v in ("—", "Not advised") for v in rows[r].values()):
-            del rows[r]
+        risks = ", ".join(r.replace("_", " ") for r in safety.get("risks_found", [])) or "risky job"
+        rows["Time"]["diy"] = rows["Effort"]["diy"] = rows["What you get"]["diy"] = NOT_RECOMMENDED
+        rows["Safety"]["diy"] = f"{NOT_RECOMMENDED}: not safe ({risks})"
     return rows
 
 

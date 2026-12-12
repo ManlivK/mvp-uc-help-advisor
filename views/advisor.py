@@ -170,7 +170,8 @@ def render_need(n, multi):
         if facts and facts.get("found"):
             st.markdown(f"**Urban Company {esc(facts['label'])}: what's usually included**")
             st.markdown("\n".join(f"- {i}" for i in facts["usually_included"]))
-            st.caption("Usually not included: " + "; ".join(facts["common_exclusions"]))
+            if facts["common_exclusions"]:
+                st.caption("Usually not included: " + "; ".join(facts["common_exclusions"]))
             st.caption(f"Our own short summary, last checked {facts['checked_on']}. Check the current price and details on the official page.")
             st.link_button(f"Open Urban Company's official page ({facts['label']}) ↗", facts["official_url"])
         if n.get("plan_b"):
