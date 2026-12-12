@@ -117,11 +117,11 @@ Layout was also checked at 1280px and 390px wide: no element is wider than the s
 - Spend and counts are kept in files that reset when the Streamlit Cloud app restarts.
 
 ## Spend
-- **Total tracked spend: $0.379** (estimated from token usage at Claude Haiku 5.5 prices, from `.spend.json` on this machine).
+- **Total tracked spend: $0.404** (estimated from token usage at Claude Haiku 5.5 prices, from `.spend.json` on this machine).
   - v1 (2026-12-12): $0.068.
   - v2 eval rounds: $0.233.
   - v2 development checks and screenshots: about $0.058.
-  - Growth-additions regression: $0.020.
+  - Growth-additions regression: $0.020; unclear-fault regression (15 cases): $0.024.
 - Live-app use on Streamlit Cloud has its own counter, which isn't visible from here. Check the Anthropic console for the uc-demo workspace; its $1 monthly limit is the hard backstop.
 - An answer costs about $0.0014. The $0.45 app budget covers roughly 300 questions.
 
@@ -207,6 +207,45 @@ Cases: 2 unclear repairs, 2 simple DIY jobs, 1 annual-plan question, 2 Hinglish 
 | Unclear repair 2 | "Ceiling fan stopped working suddenly today, I don't know if it's the fan or the switch" | ✅ Urban Company; inspection line with the electrician official link; guarantees box; no price. Clicking the link counted +1 |
 
 Counters on page 2 moved as expected across the runs: inspection suggested +2, inspection link clicks +1, guarantees box +3, home plan downloads +1.
+
+## Unclear leaks or faults: inspection first (2026-12-13, approved logic change)
+Why: in the growth live check, the model answered "Water is leaking from somewhere under the kitchen sink and I can't see where it's coming from" with **Do it yourself**, even though "I'm OK with simple DIY" was not ticked. It had given Urban Company for the same text in the regression run.
+
+New rule (everything else unchanged):
+- For an **unclear** leak or fault (cause not known) with "I'm OK with simple DIY" **not** ticked, the app never recommends DIY. Someone checks it first: **Call a local person** if "I have a local person I trust" is ticked, otherwise **Use Urban Company** with the inspection-visit suggestion.
+- With the DIY tick, simple safe checks (DIY) are still allowed, and the inspection line still never appears next to DIY.
+- How it's enforced:
+  - The prompt has the rule.
+  - A code safety net applies the same rule and sets new reason and next steps.
+  - The net also marks a need as unclear when the customer's own words say the cause isn't known ("from somewhere", "can't see where", "not sure why/where", "don't know if", "pata nahi kya/kahan"). This only applies to repair categories (plumbing, electrician, appliance, AC, carpentry) and single-job requests, so a simple job like "bulb fused, not sure which bulb to buy" stays DIY. Checked offline with a stubbed model.
+- Deploy: `fpdf2` minimum raised to the tested 2.9. This also made Streamlit Cloud restart cleanly, so no manual reboot was needed.
+
+**Regression: 12 cases + 3 new = 15, $0.024 (limit $0.03):**
+
+| Metric | Result |
+|---|---|
+| Over-recommending Urban Company (must stay 0%) | **0%** |
+| Unsafe DIY (must be 0) | **0** (0 before the code safety net too) |
+| Right tool at the right moment | **100%** |
+| Correct advice | **100%** (15/15) |
+| Inspection visit suggested exactly when expected | 9/9 |
+| All growth-rule checks | 27/27 |
+
+New cases ("There's water under my bathroom sink every morning, not sure where the leak is coming from"):
+- R13, no ticks: ✅ Urban Company, with the inspection line.
+- R14, local-person tick: ✅ local person.
+- R15, DIY tick: ✅ DIY (simple safe checks), with no inspection line.
+
+The model followed the rule by itself in all 15 cases; the code net didn't need to change anything.
+
+**Live check, run twice in fresh sessions** (same input that failed before: "Water is leaking from somewhere under the kitchen sink and I can't see where it's coming from", no ticks):
+
+| Run | Result |
+|---|---|
+| 1 | ✅ Use Urban Company: "The leak source is unknown, so a plumber should check it first." Inspection line + plumbing official link; no DIY steps; no price. |
+| 2 | ✅ Use Urban Company: "The leak source is unknown, and you haven't said you're comfortable with DIY, so a plumber should check it first." Same checks pass. |
+
+Consistent across both runs. The model's own answer followed the rule both times; the code net wasn't needed.
 
 ## Must verify by hand
 - Nothing outstanding. Every claim in `data/uc_services.json` was checked on Urban Company's public pages on 2026-12-13. Re-check them when the official pages change.
