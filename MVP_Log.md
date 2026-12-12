@@ -247,5 +247,38 @@ The model followed the rule by itself in all 15 cases; the code net didn't need 
 
 Consistent across both runs. The model's own answer followed the rule both times; the code net wasn't needed.
 
+## User testing round 1 — applied (2026-12-13)
+Display-only changes. All rules, tools, data, the growth additions and the unclear-leak rule are unchanged.
+- **Prompts:** both `SYSTEM_PROMPT` and `CHECKLIST_PROMPT` are byte-for-byte unchanged (SHA-256 identical before and after).
+- **Code:** nothing under `advisor/` (agent, tools, data handling) changed, so no regression run was needed.
+
+1. **Removed** the "How you'd see this in the real app" preview section and its styles. One small grey line now sits under the footer: "In the real product, this would appear in the Urban Company app after a completed booking."
+2. **"Optional — helps us tailor the advice"** is a small heading over the three toggles and City. The City label dropped its "(optional)" because the heading now says it.
+3. **Clear sections, fixed order**, each with a small heading and spacing:
+   1. Our recommendation
+   2. Why
+   3. Why not the others
+   4. Simple safe steps / what to do next (this section also holds the local-person questions and what Urban Company usually includes)
+   5. Safety for the home visit (only when relevant, and only once even with several jobs)
+   6. Plan B / inspection visit
+   7. What Urban Company guarantees
+   8. Compare the options
+   9. What's coming up (optional)
+   10. How this was decided
+
+   Feedback buttons and My home plan downloads follow section 10. Sections with nothing to show are skipped. Safe steps are now shown open instead of inside a collapsed box.
+4. **Bright recommendation card:** white text, icon + words + colour (never colour alone). Urban Company is blue #0072B2, local person orange #D55E00, DIY bluish-green #009E73, and "can't help" dark grey.
+   - Contrast with white is 5.2:1, 3.9:1 and 3.4:1. That meets WCAG AA for large text (3:1), so the card text is 24px extra-bold (20.8px on mobile). Smaller text stays outside the card.
+   - The small checklist badges now use the same colour scheme. Before, Urban Company was orange and local was blue, which would have clashed with the cards.
+5. **Deploy:** `ui_common.py` is an imported module, which Streamlit Cloud keeps in memory. So the `python-dotenv` minimum was raised to the tested 1.2 to force a clean restart; no manual reboot was needed.
+
+**Live check** (2026-12-13, live link, after the restart; urbancompany.com blocked in the test browser):
+
+| Width | Input | Card | Checks |
+|---|---|---|---|
+| Desktop 1280px | "Cockroaches everywhere in the kitchen…" | 🏢 Use Urban Company, blue | ✅ no preview section, ✅ "Optional" heading visible, ✅ footnote, ✅ white 24px text, ✅ icon + words, ✅ sections in order: recommendation → why → why not → what to do next → guarantees → compare → coming up → how decided |
+| Desktop 1280px | "Kitchen tap is dripping. Our building plumber…" (local-person tick) | 🤝 Call a local person, orange | ✅ all the same checks; order includes Plan B before guarantees |
+| Mobile 390px | "The bulb in my table lamp has fused…" | 🧰 Do it yourself, green | ✅ all the same checks; card fits the screen; toggles and City stack under the "Optional" heading |
+
 ## Must verify by hand
 - Nothing outstanding. Every claim in `data/uc_services.json` was checked on Urban Company's public pages on 2026-12-13. Re-check them when the official pages change.
