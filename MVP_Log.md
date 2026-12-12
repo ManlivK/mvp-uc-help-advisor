@@ -100,6 +100,23 @@ v2 (2026-12-13):
 - v1: case 2 (gas) became local person only, and case 16 (jammed lock) gained DIY. Both were labelling mistakes, explained in the v1 notes.
 - v2: no labels were changed after seeing AI outputs. The v2 labels were rewritten *before* round 1 to follow the new rules: no local person unless ticked, and pest control is never DIY.
 
+## Live checks on the deployed app (2026-12-13, after the push)
+Run in Edge with Playwright against the live link, after confirming the new version was serving:
+
+| Check | Input | Result |
+|---|---|---|
+| DIY | "The bulb in my table lamp has fused, need to change it" | ✅ Do it yourself |
+| Risky | "The socket in my bedroom sparks when I plug in the iron" | ✅ Use Urban Company (not DIY), reason: shock or fire risk |
+| Urban Company | "Cockroaches everywhere in the kitchen, the sprays from the shop aren't working" | ✅ Use Urban Company |
+| Upcoming checklist | December, AC on, festival/guests on | ✅ Guests bathroom/kitchen clean, sofa clean, geyser check. No AC item (AC is Mar–Apr). |
+
+Layout was also checked at 1280px and 390px wide: no element is wider than the screen. On mobile the comparison table becomes stacked cards.
+
+## Known issues
+- For a single need where DIY is unsafe, the model sometimes leaves Time and Effort blank, so the table shows only the Safety and "What you get" rows. It probably carries over the multi-need "leave them empty" instruction. Not fixed: all 3 gate rounds are used, and a prompt change should be re-tested first.
+- Streamlit Cloud adds its own "Fork" / GitHub icons and corner badges outside the app's frame. The app's CSS can't hide them.
+- Spend and counts are kept in files that reset when the Streamlit Cloud app restarts.
+
 ## Spend
 - **Total tracked spend: $0.359** (estimated from token usage at Claude Haiku 5.5 prices, from `.spend.json` on this machine).
   - v1 (2026-12-12): $0.068.
