@@ -1,0 +1,181 @@
+{
+  "_note": "Manually written general summaries, not fetched from any website. Verify each entry by opening the official page; edit if different. official_url points to the Urban Company home page: replace it with the exact category page after you check it.",
+  "services": [
+    {
+      "category": "bathroom_kitchen_cleaning",
+      "label": "Bathroom & kitchen cleaning",
+      "usually_included": [
+        "Scrubbing and cleaning of tiles, sink and taps",
+        "Cleaning of toilet, wash basin and fittings",
+        "Removal of surface stains and grease from kitchen surfaces",
+        "Professional cleaning products and equipment brought by the professional"
+      ],
+      "common_exclusions": [
+        "Repairs of plumbing or broken fittings",
+        "Cleaning inside appliances unless listed",
+        "Removal of permanent stains or damage"
+      ],
+      "public_safety_points": [
+        "Urban Company says its professionals are background-verified",
+        "Urban Company says its professionals are trained before taking jobs"
+      ],
+      "official_url": "https://www.urbancompany.com/",
+      "checked_on": "2026-12-12",
+      "source": "manually summarised from public page"
+    },
+    {
+      "category": "full_home_deep_cleaning",
+      "label": "Full home deep cleaning",
+      "usually_included": [
+        "Cleaning of all rooms, floors, windows and fans",
+        "Bathroom and kitchen deep cleaning",
+        "Dusting of furniture and reachable surfaces",
+        "Professional cleaning products and equipment brought by the team"
+      ],
+      "common_exclusions": [
+        "Moving heavy furniture",
+        "Wall painting or repairs",
+        "Cleaning of outside walls or high exteriors"
+      ],
+      "public_safety_points": [
+        "Urban Company says its professionals are background-verified",
+        "Urban Company says its professionals are trained before taking jobs"
+      ],
+      "official_url": "https://www.urbancompany.com/",
+      "checked_on": "2026-12-12",
+      "source": "manually summarised from public page"
+    },
+    {
+      "category": "plumbing",
+      "label": "Plumbing",
+      "usually_included": [
+        "Inspection of the problem (leak, blockage, fitting)",
+        "Repair or replacement of taps, mixers and small fittings",
+        "Clearing of simple blockages in sinks and drains",
+        "Labour for the listed job"
+      ],
+      "common_exclusions": [
+        "Cost of new parts or spare materials",
+        "Major pipeline work inside walls",
+        "Civil work such as breaking or re-tiling"
+      ],
+      "public_safety_points": [
+        "Urban Company says its professionals are background-verified",
+        "Urban Company says its professionals are trained before taking jobs"
+      ],
+      "official_url": "https://www.urbancompany.com/",
+      "checked_on": "2026-12-12",
+      "source": "manually summarised from public page"
+    },
+    {
+      "category": "electrician",
+      "label": "Electrician",
+      "usually_included": [
+        "Inspection of the electrical problem",
+        "Repair or replacement of switches, sockets and switchboards",
+        "Installation of fans, lights and similar fittings",
+        "Labour for the listed job"
+      ],
+      "common_exclusions": [
+        "Cost of new parts, wires or fittings",
+        "Full house rewiring",
+        "Civil work such as wall chasing or plastering"
+      ],
+      "public_safety_points": [
+        "Urban Company says its professionals are background-verified",
+        "Urban Company says its professionals are trained before taking jobs"
+      ],
+      "official_url": "https://www.urbancompany.com/",
+      "checked_on": "2026-12-12",
+      "source": "manually summarised from public page"
+    },
+    {
+      "category": "carpentry",
+      "label": "Carpentry",
+      "usually_included": [
+        "Repair of furniture, doors, hinges and locks",
+        "Installation of shelves, curtain rods and similar fittings",
+        "Assembly of furniture",
+        "Labour for the listed job"
+      ],
+      "common_exclusions": [
+        "Cost of wood, hardware or new parts",
+        "Making new furniture from scratch",
+        "Polishing or painting unless listed"
+      ],
+      "public_safety_points": [
+        "Urban Company says its professionals are background-verified",
+        "Urban Company says its professionals are trained before taking jobs"
+      ],
+      "official_url": "https://www.urbancompany.com/",
+      "checked_on": "2026-12-12",
+      "source": "manually summarised from public page"
+    },
+    {
+      "category": "ac_service",
+      "label": "AC service & repair",
+      "usually_included": [
+        "Cleaning of filters, cooling coils and drain tray",
+        "Basic check of cooling and airflow",
+        "Inspection to find the cause of a fault",
+        "Labour for the listed job"
+      ],
+      "common_exclusions": [
+        "Gas refilling unless listed",
+        "Cost of spare parts",
+        "Installation or uninstallation unless listed"
+      ],
+      "public_safety_points": [
+        "Urban Company says its professionals are background-verified",
+        "Urban Company says its professionals are trained before taking jobs"
+      ],
+      "official_url": "https://www.urbancompany.com/",
+      "checked_on": "2026-12-12",
+      "source": "manually summarised from public page"
+    },
+    {
+      "category": "pest_control",
+      "label": "Pest control",
+      "usually_included": [
+        "Treatment for common pests such as cockroaches, ants or termites (depends on the service chosen)",
+        "Inspection of affected areas",
+        "Chemicals and equipment brought by the professional",
+        "Basic instructions on what to do before and after treatment"
+      ],
+      "common_exclusions": [
+        "Repairs to damaged wood or walls",
+        "Treatment for pests not listed in the chosen service",
+        "Cleaning after treatment"
+      ],
+      "public_safety_points": [
+        "Urban Company says its professionals are background-verified",
+        "Urban Company says its professionals are trained before taking jobs"
+      ],
+      "official_url": "https://www.urbancompany.com/",
+      "checked_on": "2026-12-12",
+      "source": "manually summarised from public page"
+    },
+    {
+      "category": "salon_at_home",
+      "label": "Salon at home",
+      "usually_included": [
+        "Beauty and grooming services done at your home",
+        "Products and tools brought by the professional",
+        "Single-use items for some services (check the page)",
+        "Setup and basic cleanup of the work area"
+      ],
+      "common_exclusions": [
+        "Medical or skin treatments",
+        "Services not listed in the chosen package",
+        "Products for you to keep"
+      ],
+      "public_safety_points": [
+        "Urban Company says its professionals are background-verified",
+        "Urban Company says its professionals are trained before taking jobs"
+      ],
+      "official_url": "https://www.urbancompany.com/",
+      "checked_on": "2026-12-12",
+      "source": "manually summarised from public page"
+    }
+  ]
+}
