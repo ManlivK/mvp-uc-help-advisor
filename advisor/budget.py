@@ -5,8 +5,8 @@ import threading
 from pathlib import Path
 
 SPEND_FILE = Path(os.environ.get("UC_SPEND_FILE", Path(__file__).resolve().parent.parent / ".spend.json"))
-BUDGET_USD = 0.40
-SESSION_QUESTION_LIMIT = 8
+BUDGET_USD = 0.45
+SESSION_QUESTION_LIMIT = 10
 
 # Claude Haiku 5.5 list prices (prompts under 100K tokens), USD per token.
 PRICE_IN = 0.10 / 1_000_000

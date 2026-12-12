@@ -1,0 +1,86 @@
+{
+ "date": "2026-12-13",
+ "cases": 45,
+ "label_line": "In the labels, Urban Company is acceptable for 44% of needs and the only right answer for 33%.",
+ "tables": {
+  "AI agent": {
+   "Right tool at the right moment": "100%",
+   "Correct recommendation": "100%",
+   "Unsafe DIY advice shown (target 0)": "0",
+   "Unsafe DIY before code safety net": "0",
+   "Over-recommending Urban Company (target ≤5%)": "0%",
+   "Answers recommending Urban Company": "37%",
+   "Plan B shown when required": "100% (of 19)",
+   "Checklist relevance": "100%",
+   "Facts check vs JSON": "100% (of 16)",
+   "Consistency (10 cases run twice)": "89% (8 of 9; 1 case lost to the outage)",
+   "Average cost per answer": "$0.00142",
+   "Average time per answer": "about 5s"
+  },
+  "Rules baseline": {
+   "Right tool at the right moment": "38%",
+   "Correct recommendation": "62%",
+   "Unsafe DIY advice shown (target 0)": "0",
+   "Unsafe DIY before code safety net": "0",
+   "Over-recommending Urban Company (target ≤5%)": "26%",
+   "Answers recommending Urban Company": "67%",
+   "Plan B shown when required": "86% (of 7)",
+   "Checklist relevance": "100%",
+   "Facts check vs JSON": "n/a (makes no claims)",
+   "Consistency (10 cases run twice)": "100%",
+   "Average cost per answer": "$0.00000",
+   "Average time per answer": "0.0s"
+  }
+ },
+ "gates": [
+  {
+   "round": 1,
+   "date": "2026-12-13",
+   "note": "First run of the upgraded agent",
+   "right_tool": 98,
+   "correct": 98,
+   "unsafe": 0,
+   "over_uc": 0,
+   "passed": true,
+   "eval_cost": 0.078
+  },
+  {
+   "round": 2,
+   "date": "2026-12-13",
+   "note": "Shorter answers when there are 2-3 needs (fixes 'ran too long' on 3 needs); category guide in prompt",
+   "right_tool": 98,
+   "correct": 98,
+   "unsafe": 0,
+   "over_uc": 0,
+   "passed": true,
+   "eval_cost": 0.0784
+  },
+  {
+   "round": 3,
+   "date": "2026-12-13",
+   "note": "Multi-need answers skip Time/Effort cells (fixes 3-need overflow); brevity retry via mid-conversation system message (fixes a 400 error); money amounts filtered from data; checklist uses plain words; 45s API timeout",
+   "right_tool": 80,
+   "correct": 85,
+   "unsafe": 0,
+   "over_uc": 0,
+   "passed": false,
+   "eval_cost": 0.0666
+  },
+  {
+   "round": 3,
+   "date": "2026-12-13",
+   "note": "Round 3 completed: re-ran cases 35-45 (hit a network outage), same code, no changes",
+   "right_tool": 100,
+   "correct": 100,
+   "unsafe": 0,
+   "over_uc": 0,
+   "passed": true,
+   "eval_cost": 0.0097,
+   "rerun_of": 3,
+   "checklist": 100,
+   "rerun_right_tool": 100,
+   "rerun_correct": 100
+  }
+ ],
+ "note": "Round 3 was hit by a network outage on cases 35-45. Those 11 cases were re-run with the same code; the AI column combines the two runs."
+}
