@@ -149,7 +149,19 @@ A data-only change (no code or prompt changes), so no re-test:
 - Note: the home-visit safety tips list Urban Company's public points from all categories, so the AC warranty line can appear in those tips for other jobs too. It's labelled as coming from the AC pages.
 - Data is held in memory on Streamlit Cloud, so the app has to be **rebooted** after a data-only push.
 
-<!--AC_LIVE-->
+**AC live check** (2026-12-13, on the live link). Input: "AC not cooling and making a noise", with "I live alone" on.
+- First run, after the first reboot: ❌ still the old data (Daikin link, no PCB line, no warranty). The "How we tested it" page, which reads the file fresh, already showed the new link, so the server had the new file but the running app still had the old copy in memory. Most likely the reboot ran just before Streamlit Cloud pulled the commit.
+- Second run, after a second reboot: ✅ all 5 checks passed:
+
+| Check | Result |
+|---|---|
+| Recommends Urban Company | ✅ |
+| Official-page button links to https://www.urbancompany.com/ac-service-near-me | ✅ |
+| Old Daikin link gone | ✅ |
+| "Spare parts beyond the standard toolkit may cost extra (e.g. AC PCB repair)" shown under "Usually not included" | ✅ |
+| "30-day warranty on repairs (stated on Urban Company's AC pages)" shown in the home-visit safety tips | ✅ |
+
+Lesson: after a data-only push, wait until the "How we tested it" page shows the change (so Cloud has pulled it), *then* reboot.
 
 ## Must verify by hand
 - Nothing outstanding. Every claim in `data/uc_services.json` was checked on Urban Company's public pages on 2026-12-13. Re-check them when the official pages change.
