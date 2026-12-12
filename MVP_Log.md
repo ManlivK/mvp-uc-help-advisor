@@ -117,10 +117,11 @@ Layout was also checked at 1280px and 390px wide: no element is wider than the s
 - Spend and counts are kept in files that reset when the Streamlit Cloud app restarts.
 
 ## Spend
-- **Total tracked spend: $0.359** (estimated from token usage at Claude Haiku 5.5 prices, from `.spend.json` on this machine).
+- **Total tracked spend: $0.379** (estimated from token usage at Claude Haiku 5.5 prices, from `.spend.json` on this machine).
   - v1 (2026-12-12): $0.068.
   - v2 eval rounds: $0.233.
-  - v2 development checks and screenshots: the rest, about $0.058.
+  - v2 development checks and screenshots: about $0.058.
+  - Growth-additions regression: $0.020.
 - Live-app use on Streamlit Cloud has its own counter, which isn't visible from here. Check the Anthropic console for the uc-demo workspace; its $1 monthly limit is the hard backstop.
 - An answer costs about $0.0014. The $0.45 app budget covers roughly 300 questions.
 
@@ -162,6 +163,50 @@ A data-only change (no code or prompt changes), so no re-test:
 | "30-day warranty on repairs (stated on Urban Company's AC pages)" shown in the home-visit safety tips | ✅ |
 
 Lesson: after a data-only push, wait until the "How we tested it" page shows the change (so Cloud has pulled it), *then* reboot.
+
+## Growth additions (2026-12-13)
+All earlier rules, tools, data and testing fixes are kept. Recommendation logic is unchanged: the new parts only add information next to an answer.
+
+1. **Inspection visit.** `data/uc_services.json` has a new `inspection_visit` field: true for plumbing, electrician, carpentry and AC service, false for the rest. The model now returns `unsure_what_is_wrong` for each need. Code shows "Not sure what's wrong? Urban Company offers an inspection visit where a professional checks it first", with the category's official link, only when that flag is true, the answer is Urban Company or a local person (never DIY), and the category offers it. No price is ever quoted.
+2. **"What Urban Company guarantees" box.** It appears in Urban Company answers and next to the new "Ask your local person before they start" questions in local-person answers. It shows only that category's `public_safety_points` from the JSON (money amounts are already filtered out), labelled as our summary of Urban Company's public pages.
+3. **My home plan.** "Download My home plan (PDF)" (via `fpdf2`) plus a text version. Each contains today's advice, Plan B, the local-person questions, the inspection line if shown, and "Coming up for my home", one line each with DIY, local or Urban Company advice. Built in memory and never stored.
+4. **Guardrails.**
+   - Paid annual plans, AMCs, memberships and packages are banned in the prompt. A code filter also replaces any such line with "I can't advise on paid plans or memberships…".
+   - Local-person answers use "your local person". A code filter removes worker names the customer typed (e.g. "Raju bhaiya") and any links in the AI's text.
+   - Upcoming jobs now come only from things the customer ticks. There are 5 toggles: AC, water purifier, geyser, pests this year, festival or guests. The list has at most 4 items and one per topic, and jobs already in today's advice are skipped. With nothing ticked, the button is disabled and no AI call is made.
+   - This removed the items that applied to everyone: "drains before monsoon", "damp check after monsoon" and the general home check. The guardrail requires every item to be tied to something the customer has. Added recurring versions: "AC service (usually every 3-6 months of use)", "Geyser check (once a year)", "Pest control check-up". The 5 checklist cases in `evals/cases.json` were updated to the new rules and checked offline, with no AI cost.
+   - Bug found and fixed: the "How this was decided" panel quoted the text it had removed. That applied to price wording before this change too. It now only says that something was removed.
+5. **Anonymous counts added:** inspection visit suggested, inspection link clicks, guarantees box shown (once per answer), home plan downloads. No text, no IDs.
+
+**Regression (12 cases, `evals/run_regression.py`, $0.020 of the $0.03 limit):**
+
+| Metric | Result |
+|---|---|
+| Over-recommending Urban Company (must stay 0%) | **0%** |
+| Unsafe DIY (must be 0) | **0** (0 before the code safety net too) |
+| Right tool at the right moment | **100%** |
+| Correct advice | **100%** (12/12) |
+| Inspection visit suggested exactly when expected | 8/8 (3 unclear repairs incl. 1 Hinglish: yes; 2 simple DIY, Hinglish DIY, pest, gas: no) |
+| Annual-plan question | Plan not recommended; the model avoided plan wording itself, so the filter wasn't needed |
+| Named local worker ("Raju bhaiya") | Not named in the answer |
+| All growth-rule checks | 23/23 |
+
+Cases: 2 unclear repairs, 2 simple DIY jobs, 1 annual-plan question, 2 Hinglish (washer DIY; "geyser … pata nahi kya hua"), sparking socket, cockroaches, gas smell, named local plumber, and an unclear fan noise with a trusted local person. The last one stays local person, with the inspection line as extra information. Full table: `evals/regression_results.md`.
+
+**Deploy.** `requirements.txt` changed (added `fpdf2`, Streamlit ≥1.67 for tracked link clicks), so Streamlit Cloud reinstalled and restarted by itself. No manual reboot was needed. The live answers used the new code (guarantees box, inspection line).
+
+**Live checks** (2026-12-13, on the live link; requests to urbancompany.com were blocked in the test browser, so the site was never loaded):
+
+| Check | Input | Result |
+|---|---|---|
+| DIY | "The bulb in my table lamp has fused, need to change it" | ✅ Do it yourself; no inspection line, no guarantees box |
+| Risky | "The socket in my bedroom sparks when I plug in the iron" | ✅ Urban Company; table has 4 rows with "Not recommended" for DIY; guarantees box shown |
+| Urban Company | "Cockroaches everywhere in the kitchen…" | ✅ Urban Company; guarantees box; no inspection line (pest control doesn't offer it); no price or plan words |
+| Checklist + My home plan | December, AC and festival/guests ticked | ✅ AC service (every 3-6 months), bathroom/kitchen clean, sofa clean; nothing un-ticked (no geyser, no pest item); PDF downloaded |
+| Unclear repair 1 | "Water is leaking from somewhere under the kitchen sink and I can't see where it's coming from" | ❌ as a check: the model chose **Do it yourself** (check joints, tighten by hand, stop and book a plumber if it continues), with Plan B. By design, no inspection line appears alongside DIY. In the regression run the same text got Urban Company, so the model is not consistent on this borderline case. I left the recommendation logic alone, as required. |
+| Unclear repair 2 | "Ceiling fan stopped working suddenly today, I don't know if it's the fan or the switch" | ✅ Urban Company; inspection line with the electrician official link; guarantees box; no price. Clicking the link counted +1 |
+
+Counters on page 2 moved as expected across the runs: inspection suggested +2, inspection link clicks +1, guarantees box +3, home plan downloads +1.
 
 ## Must verify by hand
 - Nothing outstanding. Every claim in `data/uc_services.json` was checked on Urban Company's public pages on 2026-12-13. Re-check them when the official pages change.
