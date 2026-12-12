@@ -22,6 +22,7 @@ It explains why, why not the other two, and what to do next. It often recommends
 - **"What Urban Company guarantees"** box in Urban Company answers and next to the local-person questions: only the `public_safety_points` from the JSON for that category, with no amounts.
 - **"What's coming up for your home?"**: up to 4 seasonal or recurring jobs (e.g. AC service every 3-6 months, purifier filter yearly, pest control before the monsoon), only for things you tick (AC, water purifier, geyser, pests this year, festival or guests). Jobs already in today's advice are not repeated.
 - **Download My home plan** as a PDF (or .txt): today's advice, Plan B and the jobs coming up, one line each. Made in your browser session and not stored.
+- **Clear result layout**: a big recommendation card (icon + words + colour: blue for Urban Company, orange for a local person, green for DIY), then Why, Why not the others, steps, home-visit safety, Plan B / inspection visit, guarantees, the comparison table, what's coming up, and how it was decided.
 - A second page, **"How we tested it"**, with the eval results and the quality-gate rounds.
 
 ## What it never does
