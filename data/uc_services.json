@@ -131,12 +131,14 @@
       ],
       "common_exclusions": [
         "Gas refill is a separate service",
-        "Installation and uninstallation are separate services"
+        "Installation and uninstallation are separate services",
+        "Spare parts beyond the standard toolkit may cost extra (e.g. AC PCB repair)"
       ],
       "public_safety_points": [
-        "Urban Company states its professionals are verified"
+        "Urban Company states its professionals are verified",
+        "30-day warranty on repairs (stated on Urban Company's AC pages)"
       ],
-      "official_url": "https://www.urbancompany.com/near-me/daikin-ac-service-near-me",
+      "official_url": "https://www.urbancompany.com/ac-service-near-me",
       "checked_on": "2026-12-13",
       "source": "manually summarised from public page (URL: verify)"
     },

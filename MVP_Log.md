@@ -141,5 +141,15 @@ No prompt changes, so no re-test was needed. I checked that both prompts are byt
 | Urban Company | "Cockroaches everywhere in the kitchen, the sprays from the shop aren't working" | ✅ Use Urban Company |
 | Upcoming checklist | December, AC on, festival/guests on | ✅ Guests bathroom/kitchen clean, sofa clean, geyser check. No AC item. |
 
+## AC data update (2026-12-13)
+A data-only change (no code or prompt changes), so no re-test:
+- AC `official_url` now goes to the general page, https://www.urbancompany.com/ac-service-near-me, instead of the Daikin-only page.
+- Added to AC `public_safety_points`: "30-day warranty on repairs (stated on Urban Company's AC pages)".
+- Added to AC `common_exclusions`: "Spare parts beyond the standard toolkit may cost extra (e.g. AC PCB repair)".
+- Note: the home-visit safety tips list Urban Company's public points from all categories, so the AC warranty line can appear in those tips for other jobs too. It's labelled as coming from the AC pages.
+- Data is held in memory on Streamlit Cloud, so the app has to be **rebooted** after a data-only push.
+
+<!--AC_LIVE-->
+
 ## Must verify by hand
-- The AC `official_url` still points to `daikin-ac-service-near-me`. Replace it with the general AC service page.
+- Nothing outstanding. Every claim in `data/uc_services.json` was checked on Urban Company's public pages on 2026-12-13. Re-check them when the official pages change.
