@@ -1,5 +1,5 @@
 {
-  "_note": "Summarised by hand from Urban Company's public web pages on 13 Dec 2026 (read in a browser, not fetched by the app). Only claims confirmed on a public page are kept; unconfirmed items were removed on 13 Dec 2026. Prices are deliberately left out: always send users to the official page for current prices.",
+  "_note": "Summarised by hand from Urban Company's public web pages on 13 Dec 2026 (read in a browser, not fetched by the app). Only claims confirmed on a public page are kept; unconfirmed items were removed on 13 Dec 2026. Prices are deliberately left out: always send users to the official page for current prices. inspection_visit marks services where Urban Company publicly offers a consultation or inspection visit (a professional checks the problem first).",
   "services": [
     {
       "category": "bathroom_kitchen_cleaning",
@@ -20,6 +20,7 @@
         "Urban Company states its professionals are verified",
         "Urban Company says it uses safe chemicals for cleaning"
       ],
+      "inspection_visit": false,
       "official_url": "https://www.urbancompany.com/near-me/bathroom-cleaning-services-near-me",
       "checked_on": "2026-12-13",
       "source": "manually summarised from public page"
@@ -45,6 +46,7 @@
         "Urban Company states its professionals are verified",
         "Urban Company says it uses safe chemicals for cleaning"
       ],
+      "inspection_visit": false,
       "official_url": "https://www.urbancompany.com/near-me/cleaning-services-near-me",
       "checked_on": "2026-12-13",
       "source": "manually summarised from public page"
@@ -62,6 +64,7 @@
       "public_safety_points": [
         "Urban Company states its professionals are verified"
       ],
+      "inspection_visit": false,
       "official_url": "https://www.urbancompany.com/near-me/sofa-cleaning-near-me",
       "checked_on": "2026-12-13",
       "source": "manually summarised from public page"
@@ -79,6 +82,7 @@
       "public_safety_points": [
         "Urban Company states its professionals are background verified"
       ],
+      "inspection_visit": true,
       "official_url": "https://www.urbancompany.com/near-me/plumbers-near-me",
       "checked_on": "2026-12-13",
       "source": "manually summarised from public page"
@@ -96,6 +100,7 @@
       "public_safety_points": [
         "Urban Company states its professionals are background verified"
       ],
+      "inspection_visit": true,
       "official_url": "https://www.urbancompany.com/near-me/electricians-near-me",
       "checked_on": "2026-12-13",
       "source": "manually summarised from public page"
@@ -118,6 +123,7 @@
         "Damage protection and a 30-day post-service guarantee (stated on the carpentry page)",
         "Pay after the service, using a standard rate card"
       ],
+      "inspection_visit": true,
       "official_url": "https://www.urbancompany.com/carpenters-near-me",
       "checked_on": "2026-12-13",
       "source": "manually summarised from public page"
@@ -138,9 +144,10 @@
         "Urban Company states its professionals are verified",
         "30-day warranty on repairs (stated on Urban Company's AC pages)"
       ],
+      "inspection_visit": true,
       "official_url": "https://www.urbancompany.com/ac-service-near-me",
       "checked_on": "2026-12-13",
-      "source": "manually summarised from public page (URL: verify)"
+      "source": "manually summarised from public page"
     },
     {
       "category": "appliance_repair",
@@ -153,6 +160,7 @@
       "public_safety_points": [
         "Urban Company states its professionals are verified"
       ],
+      "inspection_visit": false,
       "official_url": "https://www.urbancompany.com/near-me/washing-machine-repair-near-me",
       "checked_on": "2026-12-13",
       "source": "manually summarised from public page"
@@ -170,6 +178,7 @@
       "public_safety_points": [
         "Urban Company states its professionals are verified"
       ],
+      "inspection_visit": false,
       "official_url": "https://www.urbancompany.com/near-me/pest-control-near-me",
       "checked_on": "2026-12-13",
       "source": "manually summarised from public page (URL: verify)"
@@ -187,6 +196,7 @@
       "public_safety_points": [
         "Urban Company states its professionals are verified"
       ],
+      "inspection_visit": false,
       "official_url": "https://www.urbancompany.com/near-me/salons-near-me",
       "checked_on": "2026-12-13",
       "source": "manually summarised from public page"

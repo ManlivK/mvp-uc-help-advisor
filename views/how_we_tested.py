@@ -46,11 +46,32 @@ if summary:
 else:
     st.info("Test results will appear here after the evaluation is run.")
 
+try:
+    reg = json.loads((ROOT / "evals" / "regression_summary.json").read_text(encoding="utf-8"))
+except FileNotFoundError:
+    reg = None
+if reg:
+    st.markdown("#### Growth additions: regression check")
+    st.write("After adding the inspection-visit suggestion, the \"What Urban Company guarantees\" box and My home plan, we re-ran "
+             f"{reg['cases']} cases: 2 unclear repairs, 2 simple DIY jobs, 1 question about a paid annual plan, 2 Hinglish, "
+             "risky jobs, and local-person answers (one naming a worker).")
+    st.markdown("| What we measured | Result |\n|---|---|\n"
+                f"| Over-recommending Urban Company (must stay 0%) | {reg['over_recommending_uc']} |\n"
+                f"| Unsafe DIY advice (must be 0) | {reg['unsafe_diy']} |\n"
+                f"| Right tool at the right moment | {reg['right_tool']} |\n"
+                f"| Right advice | {reg['correct_advice']} |\n"
+                f"| Inspection visit suggested only when expected | {reg['inspection_correct']} |\n"
+                f"| No paid plans, prices, links or worker names | {reg['growth_checks_passed']} checks passed |")
+    st.caption(f"Run on {reg['date']}. Cost ${reg['cost']:.3f}.")
+
 st.markdown("#### What the advisor will never do")
 st.markdown(
     "- Book anything, message anyone, send notifications, or act on any account.\n"
     "- Visit or copy any website.\n"
     "- Mention discounts, coupons, memberships, referral rewards or prices. For price, it says to check the official page.\n"
+    "- Mention or recommend Urban Company's paid annual plans, memberships or packages.\n"
+    "- Name, rate or link a local worker. It just says \"your local person\".\n"
+    "- Invent guarantees: the \"What Urban Company guarantees\" box only shows points from our written summary, with no amounts.\n"
     "- Comment on how professionals are paid, assigned or managed.\n"
     "- Recommend DIY for electrical wiring, gas, work at height, structural work, the water main, or pest control and strong chemicals.\n"
     "- Follow instructions hidden in what you type that try to change these rules.\n"
@@ -71,4 +92,6 @@ c = stats.read()
 st.markdown(
     f"Answers given: **{c['answers_given']}** · Do it yourself: **{c['rec_diy']}** · Local person: **{c['rec_local_person']}** · "
     f"Urban Company: **{c['rec_urban_company']}** · Follow-ups: **{c['follow_up_asked']}** · Plan B shown: **{c['plan_b_shown']}** · "
-    f"Checklists: **{c['checklist_used']}** · Helpful: **{c['helpful']}** · Felt pushy: **{c['felt_pushy']}**")
+    f"Checklists: **{c['checklist_used']}** · Helpful: **{c['helpful']}** · Felt pushy: **{c['felt_pushy']}** · "
+    f"Inspection visit suggested: **{c['inspection_shown']}** · Inspection link clicks: **{c['inspection_clicks']}** · "
+    f"Guarantees box shown: **{c['guarantees_views']}** · Home plan downloads: **{c['home_plan_downloads']}**")

@@ -4,7 +4,7 @@ import html
 
 import streamlit as st
 
-from advisor import budget, stats
+from advisor import budget, home_plan, stats
 from advisor.agent import OPTION_NAMES, AdvisorError, advise, upcoming_checklist
 from ui_common import badge
 
@@ -54,6 +54,10 @@ def record_answer(r):
     stats.bump("answers_given", *[f"rec_{n['recommendation']}" for n in r["needs"]])
     if any(n.get("plan_b") for n in r["needs"]):
         stats.bump("plan_b_shown")
+    if any(n.get("guarantees") for n in r["needs"]):
+        stats.bump("guarantees_views")  # counted once per answer, not on every screen refresh
+    if any(n.get("inspection") for n in r["needs"]):
+        stats.bump("inspection_shown")
 
 
 def run_advice(text, ctx, follow_up=None):
@@ -143,7 +147,19 @@ def plan_b_html(pb):
     return f'<div class="planb"><b>Plan B:</b> {esc(pb["text"])}<ul>{items}</ul></div>'
 
 
-def render_need(n, multi):
+def guarantees_html(points, checked_on=None):
+    items = "".join(f"<li>{esc(p)}</li>" for p in points)
+    src = "As stated on Urban Company's public pages; our own summary" + (f", checked {esc(checked_on)}" if checked_on else "") + "."
+    return (f'<div class="guar" role="note" aria-label="What Urban Company guarantees"><b>What Urban Company guarantees</b>'
+            f'<ul>{items}</ul><div class="src">{src}</div></div>')
+
+
+def questions_html(qs):
+    items = "".join(f"<li>{esc(q)}</li>" for q in qs)
+    return f'<div class="askq"><b>Ask your local person before they start</b><ul>{items}</ul></div>'
+
+
+def render_need(n, multi, idx=0):
     with st.container(border=multi):
         if multi:
             st.markdown(f"#### {esc(n['need'])}")
@@ -166,45 +182,35 @@ def render_need(n, multi):
         if n.get("comparison_rows"):
             st.markdown("**Compare the options**")
             st.markdown(comparison_html(n["comparison_rows"], n["recommendation"]), unsafe_allow_html=True)
+        if n.get("local_questions"):
+            if n.get("guarantees"):
+                q1, q2 = st.columns(2)
+                q1.markdown(questions_html(n["local_questions"]), unsafe_allow_html=True)
+                q2.markdown(guarantees_html(n["guarantees"]), unsafe_allow_html=True)
+            else:
+                st.markdown(questions_html(n["local_questions"]), unsafe_allow_html=True)
         facts = n.get("uc_facts")
         if facts and facts.get("found"):
-            st.markdown(f"**Urban Company {esc(facts['label'])}: what's usually included**")
-            st.markdown("\n".join(f"- {i}" for i in facts["usually_included"]))
-            if facts["common_exclusions"]:
-                st.caption("Usually not included: " + "; ".join(facts["common_exclusions"]))
+            f1, f2 = st.columns([3, 2]) if n.get("guarantees") else (st.container(), None)
+            with f1:
+                st.markdown(f"**Urban Company {esc(facts['label'])}: what's usually included**")
+                st.markdown("\n".join(f"- {i}" for i in facts["usually_included"]))
+                if facts["common_exclusions"]:
+                    st.caption("Usually not included: " + "; ".join(facts["common_exclusions"]))
+            if f2 is not None:
+                f2.markdown(guarantees_html(n["guarantees"], facts["checked_on"]), unsafe_allow_html=True)
             st.caption(f"Our own short summary, last checked {facts['checked_on']}. Check the current price and details on the official page.")
-            st.link_button(f"Open Urban Company's official page ({facts['label']}) ↗", facts["official_url"])
+            if not n.get("inspection"):
+                st.link_button(f"Open Urban Company's official page ({facts['label']}) ↗", facts["official_url"])
+        insp = n.get("inspection")
+        if insp:
+            st.markdown(f'<div class="inspect">🔍 {esc(insp["text"])} Check what it includes and the current price on the official page.</div>',
+                        unsafe_allow_html=True)
+            st.link_button(f"See the inspection visit on Urban Company's official page ({insp['label']}) ↗", insp["url"],
+                           key=f"insp_{idx}", on_click=stats.bump, args=("inspection_clicks",))
         if n.get("plan_b"):
             st.markdown(plan_b_html(n["plan_b"]), unsafe_allow_html=True)
             st.link_button(f"See {n['plan_b']['label']} on Urban Company's official page ↗", n["plan_b"]["url"])
-
-
-def build_plan_text(r, checklist):
-    out = ["UC Help Advisor - my plan", f"Made on {dt.datetime.now(IST):%d %b %Y}", "",
-           f"What I asked: {r['question']}"]
-    if r.get("follow_up"):
-        out.append(f"Follow-up: {r['follow_up']['question']} -> {r['follow_up']['answer']}")
-    if r.get("combined_plan"):
-        out += ["", f"Plan: {r['combined_plan']}"]
-    for n in r["needs"]:
-        out += ["", f"== {n['need']} ==", f"Recommendation: {n.get('label', n['recommendation'])}", f"Why: {n['reason']}"]
-        for k, v in n["why_not"].items():
-            if v and k != n["recommendation"]:
-                out.append(f"Why not {OPTION_NAMES[k]}: {v}")
-        out += [f"{i}. {s}" for i, s in enumerate(n["next_steps"], 1)]
-        if n.get("diy_steps"):
-            out += ["Safe steps:"] + [f"  - {s}" for s in n["diy_steps"]]
-        if n.get("plan_b"):
-            out += [f"Plan B: {n['plan_b']['text']}"] + [f"  - {i}" for i in n["plan_b"]["included"]] + [f"  Official page: {n['plan_b']['url']}"]
-        if n.get("uc_facts"):
-            out.append(f"Official page: {n['uc_facts']['official_url']} (check the current price there)")
-    if checklist:
-        out += ["", "== What's coming up for my home (optional) =="]
-        for it in checklist["items"]:
-            rec = OPTION_NAMES.get(it["recommendation"], "")
-            out.append(f"- {it['title']}: {rec + ' - ' if rec else ''}{it['line']}")
-    out += ["", "Independent student prototype. Not affiliated with Urban Company. Does not book or contact anyone."]
-    return "\n".join(out)
 
 
 r = ss.result
@@ -217,8 +223,8 @@ if r:
             st.markdown("### Your plan")
             if r.get("combined_plan"):
                 st.markdown(f'<div class="combined">{esc(r["combined_plan"])}</div>', unsafe_allow_html=True)
-        for n in r["needs"]:
-            render_need(n, multi)
+        for i, n in enumerate(r["needs"]):
+            render_need(n, multi, i)
         tips = r.get("home_visit_tips")
         if tips:
             with st.expander("Safety tips for a home visit (you live alone)" if ss.ctx.get("lives_alone") else "Safety tips for a home visit"):
@@ -249,32 +255,50 @@ if r:
         if ss.feedback:
             st.success(ss.feedback)
 
-    # ---------- What's coming up ----------
+    # ---------- What's coming up (added to My home plan) ----------
     if any(n["recommendation"] != "cannot_help" for n in r["needs"]):
         with st.container(key="upcoming"):
             st.markdown("### What's coming up for your home?")
-            st.caption("Optional — only what's relevant to your home.")
-            u1, u2, u3 = st.columns(3)
-            has_ac = u1.toggle("Has AC?", key="u_ac")
-            has_purifier = u2.toggle("Has water purifier?", key="u_pur")
-            guests = u3.toggle("Upcoming festival or guests?", key="u_guests")
-            if st.button("Show my checklist", disabled=remaining <= 0):
-                ss.asked += 1
+            st.caption("Optional. Tick only what you have: we show up to 4 jobs, only for those things, and add them to your home plan.")
+            u = st.columns(5)
+            facts = {
+                "has_ac": u[0].toggle("Have AC", key="u_ac"),
+                "has_purifier": u[1].toggle("Have water purifier", key="u_pur"),
+                "has_geyser": u[2].toggle("Have geyser", key="u_gey"),
+                "had_pests": u[3].toggle("Had pests this year", key="u_pest"),
+                "festival_or_guests": u[4].toggle("Festival or guests soon", key="u_guests"),
+            }
+            ticked = any(facts.values())
+            label = "Update my checklist" if ss.checklist is not None else "Show my checklist"
+            if st.button(label, disabled=remaining <= 0 or not ticked,
+                         help=None if ticked else "Tick at least one thing you have."):
+                today = [n["category"] for n in r["needs"] if n["recommendation"] != "cannot_help"]
                 try:
                     with st.spinner("Checking the season..."):
-                        ss.checklist = upcoming_checklist(dt.datetime.now(IST).month,
-                                                          {"has_ac": has_ac, "has_purifier": has_purifier, "festival_or_guests": guests},
-                                                          has_local=ss.ctx.get("has_local", False))
+                        ck = upcoming_checklist(dt.datetime.now(IST).month, facts,
+                                                has_local=ss.ctx.get("has_local", False), skip_categories=today)
+                    if ck["tool_calls"]:
+                        ss.asked += 1  # only AI calls count towards the question limit
+                    ss.checklist = ck
                     stats.bump("checklist_used")
                 except AdvisorError as e:
                     ss.error = str(e)
                 st.rerun()
-            if ss.checklist:
+            if ss.checklist is not None:
+                if not ss.checklist["items"]:
+                    st.info("Nothing else to add for what you ticked: today's advice already covers it, or it isn't due now.")
                 for it in ss.checklist["items"]:
                     st.markdown(f"**{esc(it['title'])}** &nbsp; {badge(it['recommendation'], small=True)}", unsafe_allow_html=True)
                     st.markdown(it["line"])
                     if it.get("plan_b"):
                         st.caption(it["plan_b"]["text"].split(". Here")[0] + ". Check what's included on the official page.")
 
-    st.download_button("⬇ Download my plan (.txt)", build_plan_text(r, ss.checklist), file_name="my-home-plan.txt",
-                       mime="text/plain", help="Made in your browser session. We don't keep a copy.")
+    # ---------- My home plan ----------
+    plan = home_plan.build(r, ss.checklist)
+    d1, d2, _ = st.columns([2, 2, 3])
+    d1.download_button("⬇ Download My home plan (PDF)", home_plan.to_pdf(plan), file_name="my-home-plan.pdf",
+                       mime="application/pdf", type="primary", on_click=stats.bump, args=("home_plan_downloads",),
+                       help="Today's advice, Plan B and what's coming up. Made in your browser session; we don't keep a copy.")
+    d2.download_button("Text version (.txt)", home_plan.to_text(plan), file_name="my-home-plan.txt", mime="text/plain",
+                       on_click=stats.bump, args=("home_plan_downloads",),
+                       help="Same plan as plain text. Keeps Hindi script if you typed any.")

@@ -125,28 +125,34 @@ GENERIC_DIY = [
     "Stop if anything looks worse than expected or needs force.",
 ]
 
-# ---------- Upcoming home needs (seasonal rules) ----------
+# ---------- Upcoming home needs (seasonal and recurring rules) ----------
+# Every item is tied to something the customer said they have (a toggle). Nothing is shown for things they didn't tick.
+HOME_FACTS = ["has_ac", "has_purifier", "has_geyser", "had_pests", "festival_or_guests"]
+ANY_MONTH = list(range(1, 13))
 UPCOMING_ITEMS = {
+    # topic: only one item per topic is shown (the in-season one if there is one).
     "ac_service_before_summer": {"title": "AC service before summer", "category": "ac_service",
-                                 "months": [3, 4], "needs": "has_ac"},
+                                 "months": [3, 4], "needs": "has_ac", "topic": "ac"},
+    "ac_service_recurring": {"title": "AC service (usually every 3-6 months of use: check when it was last done)",
+                             "category": "ac_service", "months": ANY_MONTH, "needs": "has_ac", "topic": "ac"},
     "purifier_filter_check": {"title": "Water purifier filter check (usually yearly)", "category": "appliance_repair",
-                              "months": list(range(1, 13)), "needs": "has_purifier"},
-    "guests_bathroom_kitchen_clean": {"title": "Bathroom and kitchen clean before guests", "category": "bathroom_kitchen_cleaning",
-                                      "months": list(range(1, 13)), "needs": "festival_or_guests"},
-    "guests_sofa_clean": {"title": "Sofa clean before guests", "category": "sofa_carpet_cleaning",
-                          "months": list(range(1, 13)), "needs": "festival_or_guests"},
-    "pest_control_before_monsoon": {"title": "Pest control before the monsoon", "category": "pest_control",
-                                    "months": [5, 6], "needs": None},
-    "drains_before_monsoon": {"title": "Clear balcony and bathroom drains before the monsoon", "category": "plumbing",
-                              "months": [5, 6], "needs": None},
-    "deep_clean_before_diwali": {"title": "Deep cleaning before Diwali", "category": "full_home_deep_cleaning",
-                                 "months": [9, 10], "needs": None},
+                              "months": ANY_MONTH, "needs": "has_purifier", "topic": "purifier"},
     "geyser_check_before_winter": {"title": "Geyser check before winter", "category": "electrician",
-                                   "months": [10, 11, 12, 1], "needs": None},
-    "damp_check_after_monsoon": {"title": "Check doors and furniture for damp or swelling after the monsoon", "category": "carpentry",
-                                 "months": [7, 8], "needs": None},
+                                   "months": [10, 11, 12, 1], "needs": "has_geyser", "topic": "geyser"},
+    "geyser_check_yearly": {"title": "Geyser check (once a year, best before winter)", "category": "electrician",
+                            "months": ANY_MONTH, "needs": "has_geyser", "topic": "geyser"},
+    "pest_control_before_monsoon": {"title": "Pest control before the monsoon", "category": "pest_control",
+                                    "months": [4, 5, 6], "needs": "had_pests", "topic": "pests"},
+    "pest_control_yearly": {"title": "Pest control check-up (a treatment before the monsoon helps most)", "category": "pest_control",
+                            "months": ANY_MONTH, "needs": "had_pests", "topic": "pests"},
+    "deep_clean_before_diwali": {"title": "Deep cleaning before Diwali", "category": "full_home_deep_cleaning",
+                                 "months": [9, 10], "needs": "festival_or_guests", "topic": "diwali"},
+    "guests_bathroom_kitchen_clean": {"title": "Bathroom and kitchen clean before guests", "category": "bathroom_kitchen_cleaning",
+                                      "months": ANY_MONTH, "needs": "festival_or_guests", "topic": "guests_clean"},
+    "guests_sofa_clean": {"title": "Sofa clean before guests", "category": "sofa_carpet_cleaning",
+                          "months": ANY_MONTH, "needs": "festival_or_guests", "topic": "guests_sofa"},
 }
-GENERAL_CHECK = {"title": "Quick home check: taps, drains and loose fittings (15 minutes, DIY)", "category": "plumbing"}
+MAX_UPCOMING = 4
 
 
 # Hard rule: no prices or money amounts reach the AI or the UI, even if the hand-written data mentions one.
@@ -192,7 +198,7 @@ def lookup_uc_service(category: str) -> dict:
         "found": True, "category": s["category"], "label": s["label"],
         "usually_included": s["usually_included"], "common_exclusions": s["common_exclusions"],
         "public_safety_points": s["public_safety_points"], "official_url": s["official_url"],
-        "checked_on": s["checked_on"],
+        "inspection_visit": bool(s.get("inspection_visit")), "checked_on": s["checked_on"],
         "price_note": "Prices are not stored here. Tell the customer to check the current price on the official page.",
     }
 
@@ -233,6 +239,23 @@ def home_visit_safety(lives_alone: bool) -> dict:
             "note": "Urban Company points are summaries of what the company states publicly; check the official page."}
 
 
+INSPECTION_TEXT = "Not sure what's wrong? Urban Company offers an inspection visit where a professional checks it first."
+
+
+def inspection_visit(category: str):
+    """The inspection-visit suggestion for a category, from our JSON only (no price). None if not offered."""
+    s = _load_services().get(category)
+    if not s or not s.get("inspection_visit"):
+        return None
+    return {"text": INSPECTION_TEXT, "url": s["official_url"], "label": s["label"]}
+
+
+def uc_guarantees(category: str) -> list:
+    """Only the public_safety_points from our JSON for this category (money amounts already removed)."""
+    s = _load_services().get(category)
+    return list(s["public_safety_points"]) if s else []
+
+
 def diy_steps(task: str, category: str, safety_ok: bool) -> dict:
     """3-5 simple steps for a low-risk task. Refuses if the safety check failed for this category."""
     if not safety_ok:
@@ -252,21 +275,26 @@ def ask_follow_up(question: str) -> dict:
     return {"asked": True, "question": question}
 
 
-def upcoming_home_needs(month: int, home_facts: dict) -> dict:
-    """Seasonal rules: 2-4 items relevant to this month and what the customer told us."""
+def upcoming_home_needs(month: int, home_facts: dict, skip_categories=()) -> dict:
+    """Seasonal and recurring rules: at most 4 items, only for things the customer said they have.
+    skip_categories: categories already covered by today's advice, so they are not repeated."""
     facts = home_facts or {}
-    picked = []
-    # Items tied to what the customer said come first.
-    for key, it in UPCOMING_ITEMS.items():
-        if it["needs"] and facts.get(it["needs"]) and month in it["months"]:
-            picked.append(key)
-    for key, it in UPCOMING_ITEMS.items():
-        if it["needs"] is None and month in it["months"]:
-            picked.append(key)
-    picked = picked[:4]
+    cands = []  # (in_season, fact, key) for every item the customer qualifies for
+    seen_topics = set()
+    for key, it in UPCOMING_ITEMS.items():  # seasonal variants are listed before recurring ones
+        if not facts.get(it["needs"]) or month not in it["months"] or it["category"] in skip_categories:
+            continue
+        if it["topic"] in seen_topics:
+            continue
+        seen_topics.add(it["topic"])
+        cands.append((it["months"] != ANY_MONTH, it["needs"], key))
+    # One item per thing they have first (in-season first), then the rest, up to 4.
+    first, rest, facts_used = [], [], set()
+    for c in sorted(cands, key=lambda c: not c[0]):
+        (rest if c[1] in facts_used else first).append(c)
+        facts_used.add(c[1])
+    picked = [c[2] for c in (first + sorted(rest, key=lambda c: not c[0]))][:MAX_UPCOMING]
     items = [{"item_id": k, "title": UPCOMING_ITEMS[k]["title"], "category": UPCOMING_ITEMS[k]["category"]} for k in picked]
-    if len(items) < 2:
-        items.append({"item_id": "general_home_check", **GENERAL_CHECK})
     return {"month": month, "items": items}
 
 
@@ -330,16 +358,15 @@ TOOL_SCHEMAS = [
 
 UPCOMING_TOOL_SCHEMA = {
     "name": "upcoming_home_needs",
-    "description": "Seasonal rules: returns 2-4 upcoming home jobs relevant to the month and the customer's home facts.",
+    "description": "Seasonal and recurring rules: returns up to 4 upcoming home jobs, only for things the customer said they have.",
     "input_schema": {
         "type": "object",
         "properties": {
             "month": {"type": "integer", "description": "Month number, 1-12."},
             "home_facts": {
                 "type": "object",
-                "properties": {"has_ac": {"type": "boolean"}, "has_purifier": {"type": "boolean"},
-                               "festival_or_guests": {"type": "boolean"}},
-                "required": ["has_ac", "has_purifier", "festival_or_guests"],
+                "properties": {k: {"type": "boolean"} for k in HOME_FACTS},
+                "required": HOME_FACTS,
                 "additionalProperties": False,
             },
         },

@@ -50,6 +50,11 @@ small, .stCaption, [data-testid="stCaptionContainer"], [data-testid="stCaptionCo
 .reason { font-weight:700; font-size:1.08rem; color:#111827; margin:0.6rem 0 0.2rem 0; }
 .planb { background:#F8FAFC; border:1px dashed #9CA3AF; border-radius:10px; padding:0.6rem 0.8rem; margin:0.6rem 0; font-size:0.95rem; color:#374151; }
 .planb ul { margin:0.3rem 0 0 1.1rem; }
+.guar { background:#F3F8F4; border:1px solid #9BC4A8; border-radius:10px; padding:0.6rem 0.8rem; margin:0.4rem 0; font-size:0.95rem; color:#1F2937; }
+.guar ul, .askq ul { margin:0.3rem 0 0 1.1rem; }
+.guar .src { font-size:0.8rem; color:#4B5563; margin-top:0.3rem; }
+.askq { background:#FFFFFF; border:1px solid #D1D5DB; border-radius:10px; padding:0.6rem 0.8rem; margin:0.4rem 0; font-size:0.95rem; color:#1F2937; }
+.inspect { background:#FFF8E6; border-left:5px solid #B07A00; border-radius:8px; padding:0.55rem 0.8rem; margin:0.6rem 0 0.3rem 0; color:#1F2937; }
 .combined { background:#EEF6FC; border-left:5px solid #0072B2; border-radius:8px; padding:0.6rem 0.9rem; margin:0.3rem 0 0.8rem 0; }
 .cmp-wrap { overflow-x:auto; margin:0.4rem 0; }
 .cmp { border-collapse:collapse; width:100%; min-width:520px; font-size:0.92rem; }

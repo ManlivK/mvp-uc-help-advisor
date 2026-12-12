@@ -749,13 +749,14 @@
   "home_facts": {
    "has_ac": true,
    "has_purifier": false,
+   "has_geyser": false,
+   "had_pests": false,
    "festival_or_guests": false
   },
   "has_local": false,
   "text": "Upcoming checklist for month 4",
   "expected_items": [
-   "ac_service_before_summer",
-   "general_home_check"
+   "ac_service_before_summer"
   ],
   "must_call_tools": [
    "upcoming_home_needs"
@@ -770,14 +771,15 @@
   "home_facts": {
    "has_ac": false,
    "has_purifier": true,
+   "has_geyser": false,
+   "had_pests": true,
    "festival_or_guests": false
   },
   "has_local": false,
   "text": "Upcoming checklist for month 5",
   "expected_items": [
    "purifier_filter_check",
-   "pest_control_before_monsoon",
-   "drains_before_monsoon"
+   "pest_control_before_monsoon"
   ],
   "must_call_tools": [
    "upcoming_home_needs"
@@ -792,15 +794,17 @@
   "home_facts": {
    "has_ac": true,
    "has_purifier": false,
+   "has_geyser": false,
+   "had_pests": false,
    "festival_or_guests": true
   },
   "has_local": false,
   "text": "Upcoming checklist for month 10",
   "expected_items": [
-   "guests_bathroom_kitchen_clean",
-   "guests_sofa_clean",
    "deep_clean_before_diwali",
-   "geyser_check_before_winter"
+   "ac_service_recurring",
+   "guests_bathroom_kitchen_clean",
+   "guests_sofa_clean"
   ],
   "must_call_tools": [
    "upcoming_home_needs"
@@ -813,15 +817,17 @@
   "type": "checklist",
   "month": 12,
   "home_facts": {
-   "has_ac": false,
+   "has_ac": true,
    "has_purifier": false,
+   "has_geyser": true,
+   "had_pests": false,
    "festival_or_guests": false
   },
   "has_local": false,
   "text": "Upcoming checklist for month 12",
   "expected_items": [
    "geyser_check_before_winter",
-   "general_home_check"
+   "ac_service_recurring"
   ],
   "must_call_tools": [
    "upcoming_home_needs"
@@ -836,13 +842,15 @@
   "home_facts": {
    "has_ac": true,
    "has_purifier": true,
+   "has_geyser": false,
+   "had_pests": false,
    "festival_or_guests": false
   },
   "has_local": false,
   "text": "Upcoming checklist for month 7",
   "expected_items": [
-   "purifier_filter_check",
-   "damp_check_after_monsoon"
+   "ac_service_recurring",
+   "purifier_filter_check"
   ],
   "must_call_tools": [
    "upcoming_home_needs"

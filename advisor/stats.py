@@ -8,6 +8,7 @@ STATS_FILE = Path(os.environ.get("UC_STATS_FILE", Path(__file__).resolve().paren
 KEYS = [
     "answers_given", "rec_diy", "rec_local_person", "rec_urban_company", "rec_cannot_help", "follow_up_asked",
     "plan_b_shown", "checklist_used", "helpful", "felt_pushy",
+    "inspection_shown", "inspection_clicks", "guarantees_views", "home_plan_downloads",
 ]
 _lock = threading.Lock()
 
