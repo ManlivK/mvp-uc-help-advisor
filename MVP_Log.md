@@ -130,7 +130,16 @@ No prompt changes, so no re-test was needed. I checked that both prompts are byt
 2. **Comparison table always shows four rows** (Time, Effort, Safety, What you get). This fixes the known issue where Time and Effort vanished when DIY was unsafe. This is a display-only code change in `comparison_rows`. When DIY is unsafe, the DIY cells say "Not recommended", and the Safety cell adds the reason, e.g. "Not recommended: not safe (electrical wiring)". Any other empty Time or Effort cell (multi-job answers skip them to stay short) shows neutral text that is always true ("When they're free", "Low: they do the work"), not a dash.
 3. **AC link not changed yet.** The request said "Replace the AC official_url with: [PASTE AC LINK]", but no link was pasted. The AC link still goes to the Daikin-specific page until the general AC page URL is provided.
 
-<!--FINAL_LIVE-->
+**Deploy note.** After pushing these fixes, the first live run still showed the old table. Streamlit Cloud had pulled the new code and reran the page scripts, but it kept the already-loaded `advisor/agent.py` in memory. A real change to `requirements.txt` (capping Streamlit and Anthropic below their next major versions) made Cloud reinstall and restart the app, and the fix went live. Lesson: after a push that only changes imported modules, reboot the app (or change requirements) before trusting a live check.
+
+**Live checks after the final fixes** (2026-12-13, on the live link, after the restart):
+
+| Check | Input | Result |
+|---|---|---|
+| DIY | "The bulb in my table lamp has fused, need to change it" | ✅ Do it yourself |
+| Risky | "The socket in my bedroom sparks when I plug in the iron" | ✅ Use Urban Company. The table shows all 4 rows; the DIY cells say "Not recommended" and Safety says "Not recommended: not safe (electrical wiring)". The model left local/UC Time and Effort blank this time, and the neutral defaults filled them. |
+| Urban Company | "Cockroaches everywhere in the kitchen, the sprays from the shop aren't working" | ✅ Use Urban Company |
+| Upcoming checklist | December, AC on, festival/guests on | ✅ Guests bathroom/kitchen clean, sofa clean, geyser check. No AC item. |
 
 ## Must verify by hand
 - The AC `official_url` still points to `daikin-ac-service-near-me`. Replace it with the general AC service page.
