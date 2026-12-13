@@ -252,7 +252,7 @@ Display-only changes. All rules, tools, data, the growth additions and the uncle
 - **Prompts:** both `SYSTEM_PROMPT` and `CHECKLIST_PROMPT` are byte-for-byte unchanged (SHA-256 identical before and after).
 - **Code:** nothing under `advisor/` (agent, tools, data handling) changed, so no regression run was needed.
 
-1. **Removed** the "How you'd see this in the real app" preview section and its styles. One small grey line now sits under the footer: "In the real product, this would appear in the Urban Company app after a completed booking."
+1. **Removed** the "How you'd see this in the real app" preview section and its styles.
 2. **"Optional — helps us tailor the advice"** is a small heading over the three toggles and City. The City label dropped its "(optional)" because the heading now says it.
 3. **Clear sections, fixed order**, each with a small heading and spacing:
    1. Our recommendation

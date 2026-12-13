@@ -129,7 +129,6 @@ def rec_card(rec):
 def footer():
     st.markdown(
         '<div class="app-footer">Independent student prototype. Not affiliated with Urban Company. '
-        "Does not book or contact anyone.</div>"
-        '<div class="app-footnote">In the real product, this would appear in the Urban Company app after a completed booking.</div>',
+        "Does not book or contact anyone.</div>",
         unsafe_allow_html=True,
     )
